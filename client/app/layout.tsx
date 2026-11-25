@@ -1,7 +1,8 @@
 import { Theme } from "@radix-ui/themes";
 import type { Metadata } from "next";
-import "@radix-ui/themes/styles.css";
+import QueryProvider from "@/shared/providers/query-provider";
 import "./globals.css";
+import "@radix-ui/themes/styles.css";
 
 export const metadata: Metadata = {
   title: "Miru",
@@ -13,7 +14,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html className="h-full" lang="en">
       <body className="flex flex-col min-h-dvh">
-        <Theme appearance="dark">{children}</Theme>
+        <Theme appearance="dark">
+          <QueryProvider>{children}</QueryProvider>
+        </Theme>
       </body>
     </html>
   );
