@@ -1,0 +1,52 @@
+services:
+  client:
+    build:
+      args:
+        API_INTERNAL_URL: "http://server:8080"
+      context: ./client
+    container_name: miru-client
+    depends_on:
+      - server
+    ports:
+      - "3000:3000"
+    networks:
+      - miru
+  db:
+    container_name: miru-db
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-miru}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-miru}
+      POSTGRES_DB: ${DB_DATABASE:-miru}
+    healthcheck:
+      interval: 5s
+      retries: 5
+      test: [ "CMD-SHELL", "pg_isready -U ${DB_USERNAME:-miru}" ]
+      timeout: 5s
+    image: postgres:18-alpine
+    networks:
+      - miru
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - db:/var/lib/postgresql
+  server:
+    build: ./server
+    container_name: miru-server
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: ${DB_HOST:-db}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_DATABASE:-miru}
+      DB_USERNAME: ${DB_USERNAME:-miru}
+      DB_PASSWORD: ${DB_PASSWORD:-miru}
+    expose:
+      - "8080"
+    networks:
+      - miru
+networks:
+  miru:
+    name: miru
+volumes:
+  db:

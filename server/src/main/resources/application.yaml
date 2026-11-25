@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: miru
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:db}:${DB_PORT:5432}/${DB_NAME:miru}
+    username: ${DB_USERNAME:miru}
+    password: ${DB_PASSWORD:miru}
+  jpa:
+    hibernate:
+      ddl-auto: validate
