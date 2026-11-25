@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import type { MangaStatus } from "@/core/models/mangas";
 import type { MangaResponse } from "@/core/models/mangas/manga-response";
 import {
@@ -67,5 +68,19 @@ export class MangasService {
     );
 
     return { ...data, content: data.content.map(toMangaResponse) };
+  }
+
+  async findById(id: string): Promise<MangaResponse | null> {
+    try {
+      const { data } = await apiClient.get<RawMangaResponse>(`/mangas/${id}`);
+
+      return toMangaResponse(data);
+    } catch (error: unknown) {
+      if (isAxiosError(error) && error.response?.status === 404) {
+        return null;
+      }
+
+      throw error;
+    }
   }
 }
