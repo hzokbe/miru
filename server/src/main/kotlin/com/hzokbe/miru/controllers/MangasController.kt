@@ -1,0 +1,19 @@
+package com.hzokbe.miru.controllers
+
+import com.hzokbe.miru.services.MangasService
+import org.springframework.data.domain.Pageable
+import org.springframework.data.domain.Sort
+import org.springframework.data.web.PageableDefault
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+
+@RestController
+@RequestMapping("mangas")
+class MangasController(private val service: MangasService) {
+    @GetMapping
+    fun findAll(
+        @PageableDefault(size = 10, sort = ["score"], direction = Sort.Direction.DESC)
+        pageable: Pageable
+    ) = service.findAll(pageable)
+}

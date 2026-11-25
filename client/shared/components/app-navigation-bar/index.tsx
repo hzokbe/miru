@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, Text } from "@radix-ui/themes";
-import { Clapperboard, Sparkles } from "lucide-react";
+import { BookOpen, Clapperboard, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import AppButton from "@/shared/components/app-button";
@@ -26,6 +26,14 @@ export default function AppNavigationBar() {
                 icon={<Clapperboard size="14" />}
                 text="Animes"
                 to="/animes"
+              />
+            </li>
+            <li>
+              <AppButton
+                active={pathname.includes("/mangas")}
+                icon={<BookOpen size="14" />}
+                text="Mangas"
+                to="/mangas"
               />
             </li>
           </ul>

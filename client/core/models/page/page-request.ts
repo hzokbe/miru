@@ -11,3 +11,5 @@ export interface PageRequest {
 }
 
 export const ANIMES_INITIAL_REQUEST: PageRequest = { sortBy: "score" };
+
+export const MANGAS_INITIAL_REQUEST: PageRequest = { sortBy: "score" };
