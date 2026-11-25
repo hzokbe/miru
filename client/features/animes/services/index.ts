@@ -1,3 +1,4 @@
+import { isAxiosError } from "axios";
 import type { AnimeStatus, AnimeType } from "@/core/models/anime";
 import type { AnimeResponse } from "@/core/models/anime/anime-response";
 import {
@@ -69,6 +70,20 @@ export class AnimesService {
       return { ...data, content: data.content.map(toAnimeResponse) };
     } catch (error: unknown) {
       console.error(error);
+
+      throw error;
+    }
+  }
+
+  async findById(id: string): Promise<AnimeResponse | null> {
+    try {
+      const { data } = await apiClient.get<RawAnimeResponse>(`/animes/${id}`);
+
+      return toAnimeResponse(data);
+    } catch (error: unknown) {
+      if (isAxiosError(error) && error.response?.status === 404) {
+        return null;
+      }
 
       throw error;
     }
