@@ -1,14 +1,23 @@
+"use client";
+
 import { Heading, Text } from "@radix-ui/themes";
 import { BookOpen, Clapperboard, Sparkles } from "lucide-react";
 import AppButton from "@/shared/components/app-button";
+import { useAuth } from "@/shared/hooks/useAuth";
 
 export default function HomePage() {
+  const { isAuthenticated, isLoading, user } = useAuth();
+
+  if (isLoading) {
+    return null;
+  }
+
   return (
     <div className="flex flex-col gap-4 items-center justify-center min-h-dvh p-8 select-none">
       <div className="flex gap-4 items-center justify-center">
         <Sparkles size="48" />
         <Heading as="h1" size="9">
-          Miru
+          {isAuthenticated && user ? `Hello, ${user.username}` : "Miru"}
         </Heading>
       </div>
       <Text align="center" as="p" className="max-w-xl" size="4">
