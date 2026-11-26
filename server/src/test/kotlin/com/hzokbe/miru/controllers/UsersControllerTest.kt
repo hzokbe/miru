@@ -1,11 +1,11 @@
 package com.hzokbe.miru.controllers
 
-import com.hzokbe.miru.exceptions.AnimeAlreadyInUserListException
-import com.hzokbe.miru.exceptions.AnimeNotFoundException
-import com.hzokbe.miru.exceptions.UserNotFoundException
+import com.hzokbe.miru.exceptions.*
 import com.hzokbe.miru.fixtures.AnimesFixture
+import com.hzokbe.miru.fixtures.MangasFixture
 import com.hzokbe.miru.fixtures.UsersFixture
 import com.hzokbe.miru.requests.AddAnimeToListRequest
+import com.hzokbe.miru.requests.AddMangaToListRequest
 import com.hzokbe.miru.services.UsersService
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
@@ -83,5 +83,65 @@ class UsersControllerTest {
         assertThrows<AnimeAlreadyInUserListException> { controller.addAnimeToList(userId, request) }
 
         verify(service, times(1)).addAnimeToList(userId, request)
+    }
+
+    @Test
+    fun `addMangaToList should return user response when service adds manga to list`() {
+        val user = UsersFixture.user()
+
+        val manga = MangasFixture.mangas[0]
+
+        val request = AddMangaToListRequest(manga.id)
+
+        user.mangas.add(manga)
+
+        val expected = user.toResponse()
+
+        `when`(service.addMangaToList(user.id, request)).thenReturn(expected)
+
+        val actual = controller.addMangaToList(user.id, request)
+
+        assertEquals(expected, actual)
+
+        verify(service, times(1)).addMangaToList(user.id, request)
+    }
+
+    @Test
+    fun `addMangaToList should propagate UserNotFoundException when user does not exist`() {
+        val userId = UUID.randomUUID()
+
+        val request = AddMangaToListRequest(UUID.randomUUID())
+
+        `when`(service.addMangaToList(userId, request)).thenThrow(UserNotFoundException())
+
+        assertThrows<UserNotFoundException> { controller.addMangaToList(userId, request) }
+
+        verify(service, times(1)).addMangaToList(userId, request)
+    }
+
+    @Test
+    fun `addMangaToList should propagate MangaNotFoundException when manga does not exist`() {
+        val userId = UUID.randomUUID()
+
+        val request = AddMangaToListRequest(UUID.randomUUID())
+
+        `when`(service.addMangaToList(userId, request)).thenThrow(MangaNotFoundException())
+
+        assertThrows<MangaNotFoundException> { controller.addMangaToList(userId, request) }
+
+        verify(service, times(1)).addMangaToList(userId, request)
+    }
+
+    @Test
+    fun `addMangaToList should propagate MangaAlreadyInUserListException when manga is already in user list`() {
+        val userId = UUID.randomUUID()
+
+        val request = AddMangaToListRequest(UUID.randomUUID())
+
+        `when`(service.addMangaToList(userId, request)).thenThrow(MangaAlreadyInUserListException())
+
+        assertThrows<MangaAlreadyInUserListException> { controller.addMangaToList(userId, request) }
+
+        verify(service, times(1)).addMangaToList(userId, request)
     }
 }

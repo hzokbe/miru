@@ -1,13 +1,14 @@
 package com.hzokbe.miru.services
 
-import com.hzokbe.miru.exceptions.AnimeAlreadyInUserListException
-import com.hzokbe.miru.exceptions.AnimeNotFoundException
-import com.hzokbe.miru.exceptions.UserNotFoundException
+import com.hzokbe.miru.exceptions.*
 import com.hzokbe.miru.fixtures.AnimesFixture
+import com.hzokbe.miru.fixtures.MangasFixture
 import com.hzokbe.miru.fixtures.UsersFixture
 import com.hzokbe.miru.repositories.AnimesRepository
+import com.hzokbe.miru.repositories.MangasRepository
 import com.hzokbe.miru.repositories.UserRepository
 import com.hzokbe.miru.requests.AddAnimeToListRequest
+import com.hzokbe.miru.requests.AddMangaToListRequest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.api.extension.ExtendWith
@@ -26,6 +27,9 @@ class UsersServiceTest {
 
     @Mock
     private lateinit var animesRepository: AnimesRepository
+
+    @Mock
+    private lateinit var mangasRepository: MangasRepository
 
     @InjectMocks
     private lateinit var service: UsersService
@@ -106,6 +110,86 @@ class UsersServiceTest {
         verify(repository, times(1)).findById(user.id)
 
         verify(animesRepository, times(1)).findById(anime.id)
+
+        verify(repository, times(1)).save(user)
+    }
+
+    @Test
+    fun `addMangaToList should throw UserNotFoundException when user does not exist`() {
+        val userId = UUID.randomUUID()
+
+        val request = AddMangaToListRequest(UUID.randomUUID())
+
+        `when`(repository.findById(userId)).thenReturn(Optional.empty())
+
+        assertThrows<UserNotFoundException> { service.addMangaToList(userId, request) }
+
+        verify(repository, times(1)).findById(userId)
+
+        verifyNoInteractions(mangasRepository)
+    }
+
+    @Test
+    fun `addMangaToList should throw MangaNotFoundException when anime does not exist`() {
+        val user = UsersFixture.user()
+
+        val request = AddMangaToListRequest(UUID.randomUUID())
+
+        `when`(repository.findById(user.id)).thenReturn(Optional.of(user))
+
+        `when`(mangasRepository.findById(request.mangaId)).thenReturn(Optional.empty())
+
+        assertThrows<MangaNotFoundException> { service.addMangaToList(user.id, request) }
+
+        verify(repository, times(1)).findById(user.id)
+
+        verify(mangasRepository, times(1)).findById(request.mangaId)
+
+        verify(repository, never()).save(user)
+    }
+
+    @Test
+    fun `addMangaToList should throw AnimeAlreadyInUserListException when anime is already in user list`() {
+        val user = UsersFixture.user()
+
+        val manga = MangasFixture.mangas[0]
+
+        user.mangas.add(manga)
+
+        val request = AddMangaToListRequest(manga.id)
+
+        `when`(repository.findById(user.id)).thenReturn(Optional.of(user))
+
+        `when`(mangasRepository.findById(manga.id)).thenReturn(Optional.of(manga))
+
+        assertThrows<MangaAlreadyInUserListException> { service.addMangaToList(user.id, request) }
+
+        verify(repository, never()).save(user)
+    }
+
+    @Test
+    fun `addMangaToList should add manga to user list and return user mapped to UserResponse when manga is not in list`() {
+        val user = UsersFixture.user()
+
+        val manga = MangasFixture.mangas[0]
+
+        val request = AddMangaToListRequest(manga.id)
+
+        `when`(repository.findById(user.id)).thenReturn(Optional.of(user))
+
+        `when`(mangasRepository.findById(manga.id)).thenReturn(Optional.of(manga))
+
+        `when`(repository.save(user)).thenReturn(user)
+
+        val actual = service.addMangaToList(user.id, request)
+
+        assertEquals(user.toResponse(), actual)
+
+        assertTrue(user.mangas.contains(manga))
+
+        verify(repository, times(1)).findById(user.id)
+
+        verify(mangasRepository, times(1)).findById(manga.id)
 
         verify(repository, times(1)).save(user)
     }

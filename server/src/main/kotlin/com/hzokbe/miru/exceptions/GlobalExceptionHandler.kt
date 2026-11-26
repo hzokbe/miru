@@ -41,4 +41,8 @@ class GlobalExceptionHandler {
     @ExceptionHandler(AnimeAlreadyInUserListException::class)
     fun handleAnimeAlreadyInUserList() =
         ResponseEntity.status(HttpStatus.CONFLICT).body(mapOf("error" to "Anime is already in the user's list."))
+
+    @ExceptionHandler(MangaNotFoundException::class)
+    fun handleMangaNotFound() =
+        ResponseEntity.status(HttpStatus.NOT_FOUND).body(mapOf("error" to "Manga not found."))
 }

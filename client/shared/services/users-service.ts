@@ -1,3 +1,4 @@
+import type { MangaResponse } from "@/core/models/mangas";
 import type { UserResponse } from "@/core/models/user/user-response";
 import { apiClient } from "@/shared/lib/api-client";
 
@@ -6,6 +7,18 @@ export class UsersService {
     try {
       await apiClient.post<UserResponse>(`/users/${userId}/animes`, {
         animeId,
+      });
+    } catch (error: unknown) {
+      console.error(error);
+
+      throw error;
+    }
+  }
+
+  async addMangaToList(userId: string, mangaId: string) {
+    try {
+      await apiClient.post<MangaResponse>(`/users/${userId}/mangas`, {
+        mangaId,
       });
     } catch (error: unknown) {
       console.error(error);
