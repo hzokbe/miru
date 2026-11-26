@@ -1,14 +1,18 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Calendar, Info, ListVideo, Star, Tv } from "lucide-react";
+import { Calendar, Info, ListVideo, Plus, Star, Tv } from "lucide-react";
 import type { AnimeResponse } from "@/core/models/anime";
 import { AnimesService } from "@/features/animes";
-import AppCard from "@/shared/components/app-card";
+import AppCard, { type AppAction } from "@/shared/components/app-card";
 import { AppPage } from "@/shared/components/app-page";
+import { useAuth } from "@/shared/hooks/useAuth";
+import { UsersService } from "@/shared/services/users-service";
 import { formatDate } from "@/shared/utils";
 
 const service = new AnimesService();
+
+const usersService = new UsersService();
 
 interface AnimeDetailsProps {
   id: string;
@@ -17,6 +21,8 @@ interface AnimeDetailsProps {
 }
 
 export default function AnimeDetails({ id, initialData }: AnimeDetailsProps) {
+  const { user, isAuthenticated } = useAuth();
+
   const {
     data: anime,
     isError,
@@ -40,10 +46,29 @@ export default function AnimeDetails({ id, initialData }: AnimeDetailsProps) {
     return <AppPage.NotFound resource="anime" />;
   }
 
+  const canAdd =
+    !!user && isAuthenticated && !user.animes.some((a) => a.id === id);
+
+  const actions: AppAction[] = canAdd
+    ? [
+        {
+          key: "add-to-list",
+          text: "Add anime to list",
+          icon: <Plus size="14" />,
+          onClick: () => {
+            usersService
+              .addToList(user.id, id)
+              .then(() => window.location.reload());
+          },
+        },
+      ]
+    : [];
+
   return (
     <AppPage.Root>
       <AppPage.Content>
         <AppCard
+          actions={actions}
           badges={[
             {
               key: "anime-score",
@@ -72,7 +97,6 @@ export default function AnimeDetails({ id, initialData }: AnimeDetailsProps) {
               icon: <Calendar size="14" />,
             },
           ]}
-          href={`/animes/${anime.id}`}
           imageSource={anime.imageSource}
           synopsis={anime.synopsis}
           title={anime.title}

@@ -12,3 +12,6 @@ jwt:
   issuer: ${JWT_ISSUER:miru}
   secret: ${JWT_SECRET:a3a8c20ee510233114425b96a2d2ba772565d50d63a3761639891b3dfc394b9bc6531e58674b419f6d6e50c52c38236bdf64d7422a7f858f959ba794b61e4052}
   expiration: ${JWT_EXPIRATION:2h}
+logging:
+  level:
+    org.springframework.security: DEBUG

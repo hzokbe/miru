@@ -25,9 +25,21 @@ class User private constructor(
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.NAMED_ENUM)
     var role: UserRole = UserRole.USER,
+    @ManyToMany
+    @JoinTable(
+        name = "animes_list",
+        joinColumns = [JoinColumn(name = "user_id")],
+        inverseJoinColumns = [JoinColumn(name = "anime_id")]
+    )
+    val animes: MutableSet<Anime> = mutableSetOf(),
 ) {
     companion object {
-        fun new(username: String, email: String, passwordHash: String): User {
+        fun new(
+            username: String,
+            email: String,
+            passwordHash: String,
+            animes: MutableSet<Anime> = mutableSetOf()
+        ): User {
             require(username.isNotBlank()) { "Username cannot be blank." }
 
             require(email.isNotBlank()) { "E-mail cannot be blank." }
@@ -36,12 +48,13 @@ class User private constructor(
 
             require(passwordHash.isNotBlank()) { "Password hash cannot be blank." }
 
-            return User(username = username, email = email, passwordHash = passwordHash)
+            return User(username = username, email = email, passwordHash = passwordHash, animes = animes)
         }
     }
 
     fun toResponse() = UserResponse(
         id = id,
         username = username,
+        animes = animes.map { it.toResponse() },
     )
 }

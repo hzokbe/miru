@@ -33,4 +33,12 @@ class GlobalExceptionHandler {
     @ExceptionHandler(InvalidUsernameOrPasswordException::class)
     fun handleInvalidUsernameOrPassword() =
         ResponseEntity.status(HttpStatus.UNAUTHORIZED).build<Void>()
+
+    @ExceptionHandler(AnimeNotFoundException::class)
+    fun handleAnimeNotFound() =
+        ResponseEntity.status(HttpStatus.NOT_FOUND).body(mapOf("error" to "Anime not found."))
+
+    @ExceptionHandler(AnimeAlreadyInUserListException::class)
+    fun handleAnimeAlreadyInUserList() =
+        ResponseEntity.status(HttpStatus.CONFLICT).body(mapOf("error" to "Anime is already in the user's list."))
 }

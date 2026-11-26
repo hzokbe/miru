@@ -1,6 +1,7 @@
 import {
   Badge,
   type BadgeProps,
+  Button,
   Card,
   Heading,
   Inset,
@@ -18,6 +19,16 @@ interface AppCardBadge extends Omit<BadgeProps, "children"> {
   icon?: ReactNode;
 }
 
+export interface AppAction {
+  key: string;
+
+  text: string;
+
+  icon?: ReactNode;
+
+  onClick?: () => void;
+}
+
 interface AppCardProps {
   title: string;
 
@@ -27,6 +38,8 @@ interface AppCardProps {
 
   badges?: AppCardBadge[];
 
+  actions?: AppAction[];
+
   href?: string;
 }
 
@@ -35,6 +48,7 @@ export default function AppCard({
   synopsis,
   imageSource,
   badges = [],
+  actions = [],
   href,
 }: AppCardProps) {
   const content = (
@@ -71,6 +85,19 @@ export default function AppCard({
                 {icon}
                 {text}
               </Badge>
+            ))}
+          </div>
+          <div>
+            {actions.map((a) => (
+              <Button
+                key={a.key}
+                onClick={a.onClick}
+                size="1"
+                variant="outline"
+              >
+                {a.icon}
+                {a.text}
+              </Button>
             ))}
           </div>
         </div>

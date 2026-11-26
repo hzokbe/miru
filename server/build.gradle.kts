@@ -1,3 +1,15 @@
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath("org.flywaydb:flyway-database-postgresql:11.14.0")
+
+        classpath("org.postgresql:postgresql:42.7.4")
+    }
+}
+
 plugins {
     kotlin("jvm") version "2.3.21"
 
@@ -8,6 +20,8 @@ plugins {
     id("io.spring.dependency-management") version "1.1.7"
 
     kotlin("plugin.jpa") version "2.3.21"
+
+    id("org.flywaydb.flyway") version "11.14.0"
 }
 
 group = "com.hzokbe"
@@ -80,4 +94,10 @@ allOpen {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+}
+
+flyway {
+    url = "jdbc:postgresql://localhost:5432/miru"
+    user = "miru"
+    password = "miru"
 }

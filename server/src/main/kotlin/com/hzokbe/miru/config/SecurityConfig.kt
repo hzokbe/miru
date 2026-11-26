@@ -31,6 +31,8 @@ class SecurityConfig(private val jwtFilter: JwtFilter) {
                 it.requestMatchers(HttpMethod.GET, "/auth/me").authenticated()
 
                 it.requestMatchers(HttpMethod.POST, "/auth/sign-out").authenticated()
+
+                it.requestMatchers(HttpMethod.POST, "/users/{userId}/animes").authenticated()
             }
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter::class.java)
             .build()
