@@ -7,6 +7,7 @@ object UsersFixture {
         username = "miru",
         email = "hzokbe@miru.com",
         passwordHash = "hzokbe",
-        animes = mutableSetOf()
+        animes = mutableSetOf(),
+        favoriteAnimes = mutableSetOf()
     )
 }

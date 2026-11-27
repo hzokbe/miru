@@ -46,23 +46,37 @@ export default function AnimeDetails({ id, initialData }: AnimeDetailsProps) {
     return <AppPage.NotFound resource="anime" />;
   }
 
-  const canAdd =
+  const canAddToList =
     !!user && isAuthenticated && !user.animes.some((a) => a.id === id);
 
-  const actions: AppAction[] = canAdd
-    ? [
-        {
-          key: "add-to-list",
-          text: "Add anime to list",
-          icon: <Plus size="14" />,
-          onClick: () => {
-            usersService
-              .addToList(user.id, id)
-              .then(() => window.location.reload());
-          },
-        },
-      ]
-    : [];
+  const canAddToFavorites =
+    !!user && isAuthenticated && !user.favoriteAnimes.some((a) => a.id === id);
+
+  const actions: AppAction[] = [];
+
+  if (canAddToList) {
+    actions.push({
+      key: "add-to-list",
+      text: "Add anime to list",
+      icon: <Plus size="14" />,
+      onClick: () => {
+        usersService
+          .addToList(user.id, id)
+          .then(() => window.location.reload());
+      },
+    });
+  }
+
+  if (canAddToFavorites) {
+    actions.push({
+      key: "add-to-favorites",
+      text: "Add anime to favorites",
+      icon: <Star size="14" />,
+      onClick: () => {
+        usersService.favorite(user.id, id).then(() => window.location.reload());
+      },
+    });
+  }
 
   return (
     <AppPage.Root>

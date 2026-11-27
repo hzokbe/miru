@@ -193,4 +193,84 @@ class UsersServiceTest {
 
         verify(repository, times(1)).save(user)
     }
+
+    @Test
+    fun `favorite should throw UserNotFoundException when user does not exist`() {
+        val userId = UUID.randomUUID()
+
+        val request = AddAnimeToListRequest(UUID.randomUUID())
+
+        `when`(repository.findById(userId)).thenReturn(Optional.empty())
+
+        assertThrows<UserNotFoundException> { service.favorite(userId, request) }
+
+        verify(repository, times(1)).findById(userId)
+
+        verifyNoInteractions(animesRepository)
+    }
+
+    @Test
+    fun `favorite should throw AnimeNotFoundException when anime does not exist`() {
+        val user = UsersFixture.user()
+
+        val request = AddAnimeToListRequest(UUID.randomUUID())
+
+        `when`(repository.findById(user.id)).thenReturn(Optional.of(user))
+
+        `when`(animesRepository.findById(request.animeId)).thenReturn(Optional.empty())
+
+        assertThrows<AnimeNotFoundException> { service.favorite(user.id, request) }
+
+        verify(repository, times(1)).findById(user.id)
+
+        verify(animesRepository, times(1)).findById(request.animeId)
+
+        verify(repository, never()).save(user)
+    }
+
+    @Test
+    fun `favorite should throw AnimeAlreadyInFavoritesException when anime is already in favorites`() {
+        val user = UsersFixture.user()
+
+        val anime = AnimesFixture.animes[0]
+
+        user.favoriteAnimes.add(anime)
+
+        val request = AddAnimeToListRequest(anime.id)
+
+        `when`(repository.findById(user.id)).thenReturn(Optional.of(user))
+
+        `when`(animesRepository.findById(anime.id)).thenReturn(Optional.of(anime))
+
+        assertThrows<AnimeAlreadyInFavoritesException> { service.favorite(user.id, request) }
+
+        verify(repository, never()).save(user)
+    }
+
+    @Test
+    fun `favorite should add anime to favorites and return user mapped to UserResponse when anime is not in favorites`() {
+        val user = UsersFixture.user()
+
+        val anime = AnimesFixture.animes[0]
+
+        val request = AddAnimeToListRequest(anime.id)
+
+        `when`(repository.findById(user.id)).thenReturn(Optional.of(user))
+
+        `when`(animesRepository.findById(anime.id)).thenReturn(Optional.of(anime))
+
+        `when`(repository.save(user)).thenReturn(user)
+
+        val actual = service.favorite(user.id, request)
+
+        assertEquals(user.toResponse(), actual)
+
+        assertTrue(user.favoriteAnimes.contains(anime))
+
+        verify(repository, times(1)).findById(user.id)
+
+        verify(animesRepository, times(1)).findById(anime.id)
+
+        verify(repository, times(1)).save(user)
+    }
 }

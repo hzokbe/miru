@@ -39,6 +39,13 @@ class User private constructor(
         inverseJoinColumns = [JoinColumn(name = "manga_id")]
     )
     val mangas: MutableSet<Manga> = mutableSetOf(),
+    @ManyToMany
+    @JoinTable(
+        name = "favorite_animes_list",
+        joinColumns = [JoinColumn(name = "user_id")],
+        inverseJoinColumns = [JoinColumn(name = "anime_id")]
+    )
+    val favoriteAnimes: MutableSet<Anime> = mutableSetOf()
 ) {
     companion object {
         fun new(
@@ -47,6 +54,7 @@ class User private constructor(
             passwordHash: String,
             animes: MutableSet<Anime> = mutableSetOf(),
             mangas: MutableSet<Manga> = mutableSetOf(),
+            favoriteAnimes: MutableSet<Anime> = mutableSetOf()
         ): User {
             require(username.isNotBlank()) { "Username cannot be blank." }
 
@@ -61,7 +69,8 @@ class User private constructor(
                 email = email,
                 passwordHash = passwordHash,
                 animes = animes,
-                mangas = mangas
+                mangas = mangas,
+                favoriteAnimes = favoriteAnimes,
             )
         }
     }
@@ -71,5 +80,6 @@ class User private constructor(
         username = username,
         animes = animes.map { it.toResponse() },
         mangas = mangas.map { it.toResponse() },
+        favoriteAnimes = favoriteAnimes.map { it.toResponse() },
     )
 }

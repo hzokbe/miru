@@ -67,4 +67,30 @@ class UsersService(
 
         return repository.save(user).toResponse()
     }
+
+    fun favorite(userId: UUID, request: AddAnimeToListRequest): UserResponse {
+        val optionalUser = repository.findById(userId)
+
+        if (optionalUser.isEmpty) {
+            throw UserNotFoundException()
+        }
+
+        val optionalAnime = animesRepository.findById(request.animeId)
+
+        if (optionalAnime.isEmpty) {
+            throw AnimeNotFoundException()
+        }
+
+        val user = optionalUser.get()
+
+        val anime = optionalAnime.get()
+
+        if (user.favoriteAnimes.contains(anime)) {
+            throw AnimeAlreadyInFavoritesException()
+        }
+
+        user.favoriteAnimes.add(anime)
+
+        return repository.save(user).toResponse()
+    }
 }

@@ -144,4 +144,64 @@ class UsersControllerTest {
 
         verify(service, times(1)).addMangaToList(userId, request)
     }
+
+    @Test
+    fun `favorite should return user response when service adds anime to favorites`() {
+        val user = UsersFixture.user()
+
+        val anime = AnimesFixture.animes[0]
+
+        val request = AddAnimeToListRequest(anime.id)
+
+        user.favoriteAnimes.add(anime)
+
+        val expected = user.toResponse()
+
+        `when`(service.favorite(user.id, request)).thenReturn(expected)
+
+        val actual = controller.favorite(user.id, request)
+
+        assertEquals(expected, actual)
+
+        verify(service, times(1)).favorite(user.id, request)
+    }
+
+    @Test
+    fun `favorite should propagate UserNotFoundException when user does not exist`() {
+        val userId = UUID.randomUUID()
+
+        val request = AddAnimeToListRequest(UUID.randomUUID())
+
+        `when`(service.favorite(userId, request)).thenThrow(UserNotFoundException())
+
+        assertThrows<UserNotFoundException> { controller.favorite(userId, request) }
+
+        verify(service, times(1)).favorite(userId, request)
+    }
+
+    @Test
+    fun `favorite should propagate AnimeNotFoundException when anime does not exist`() {
+        val userId = UUID.randomUUID()
+
+        val request = AddAnimeToListRequest(UUID.randomUUID())
+
+        `when`(service.favorite(userId, request)).thenThrow(AnimeNotFoundException())
+
+        assertThrows<AnimeNotFoundException> { controller.favorite(userId, request) }
+
+        verify(service, times(1)).favorite(userId, request)
+    }
+
+    @Test
+    fun `favorite should propagate AnimeAlreadyInFavoritesException when anime is already in favorites`() {
+        val userId = UUID.randomUUID()
+
+        val request = AddAnimeToListRequest(UUID.randomUUID())
+
+        `when`(service.favorite(userId, request)).thenThrow(AnimeAlreadyInFavoritesException())
+
+        assertThrows<AnimeAlreadyInFavoritesException> { controller.favorite(userId, request) }
+
+        verify(service, times(1)).favorite(userId, request)
+    }
 }

@@ -9,4 +9,6 @@ export interface UserResponse {
   animes: AnimeResponse[];
 
   mangas: MangaResponse[];
+
+  favoriteAnimes: AnimeResponse[];
 }
